@@ -10,7 +10,7 @@ export default function Input({ send, disabled = false }) {
   };
 
   return (
-    <div>
+    <div className="composer">
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -20,8 +20,8 @@ export default function Input({ send, disabled = false }) {
         placeholder="Type your answer..."
         disabled={disabled}
       />
-      <button onClick={submit} disabled={disabled || !value.trim()}>
-        {disabled ? "..." : "Send"}
+      <button onClick={submit} disabled={disabled || !value.trim()} aria-label="Send">
+        ➤
       </button>
     </div>
   );

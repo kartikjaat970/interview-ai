@@ -1,11 +1,14 @@
-export default function Message({ author, text }) {
-  // Create a clean class modifier depending on who sent the message
-  const speakerClass = author === "You" ? "user" : "ai";
+export default function Message({ author, text, time }) {
+  const kind = author === "You" ? "user" : author === "System" ? "system" : "ai";
+  const label = kind === "user" ? "You" : kind === "ai" ? "AI Interviewer" : "System";
 
   return (
-    <div className={`message ${speakerClass}`}>
-      <strong>{author}:</strong>
-      <p style={{ margin: "5px 0 0 0" }}>{text}</p>
+    <div className={`msg ${kind}`}>
+      <div className="bubble">{text}</div>
+      <small>
+        {label}
+        {time ? ` · ${time}` : ""}
+      </small>
     </div>
   );
 }

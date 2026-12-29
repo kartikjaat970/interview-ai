@@ -9,6 +9,16 @@ const MAX_MESSAGE_LENGTH = 4000;
 router.post("/interview", async (req, res) => {
   const { message, sessionId = "default-session" } = req.body || {};
 
+  // Interview settings chosen on the setup popup (all optional, safe defaults)
+  const body = req.body || {};
+  const settings = {
+    count: Math.min(Math.max(parseInt(body.count, 10) || 5, 1), 20),
+    difficulty: ["Easy", "Medium", "Hard"].includes(body.difficulty)
+      ? body.difficulty
+      : "Medium",
+    answered: Math.max(parseInt(body.answered, 10) || 0, 0),
+  };
+
   // Validate the type first: calling .trim() on a non-string used to throw
   // outside the try/catch, which left the request hanging.
   if (typeof message !== "string" || !message.trim()) {
@@ -22,7 +32,7 @@ router.post("/interview", async (req, res) => {
   }
 
   try {
-    const ai = await reply(String(sessionId), message);
+    const ai = await reply(String(sessionId), message, settings);
     const rating = score(message);
 
     res.json({
