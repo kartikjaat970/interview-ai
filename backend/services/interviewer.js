@@ -13,6 +13,21 @@ Ask one clear, relevant question at a time based on the user's background or pre
 Keep your responses conversational, realistic, and strictly professional.
 `;
 
+// Adds the length / difficulty chosen in the UI to the base instructions.
+function buildInstruction({ count, difficulty, answered = 0 } = {}) {
+  if (!count) return SYSTEM_INSTRUCTION;
+
+  const isLast = answered + 1 >= count;
+  return `${SYSTEM_INSTRUCTION}
+This is a ${count}-question interview at ${difficulty} difficulty.
+The candidate has now given answer number ${answered + 1} of ${count}.
+${
+    isLast
+      ? "This was the final answer: do not ask another question. Give brief, honest feedback (strengths and one thing to improve) and close the interview."
+      : "Ask the next question."
+  }`;
+}
+
 let client = null;
 
 // Created lazily so the server can still start (and report a clear error)
@@ -39,9 +54,10 @@ function getClient() {
  * fake "AI" message.
  * @param {string} sessionId
  * @param {string} message
+ * @param {{count?: number, difficulty?: string, answered?: number}} settings
  * @returns {Promise<{ answer: string }>}
  */
-async function reply(sessionId, message) {
+async function reply(sessionId, message, settings = {}) {
   const ai = getClient();
 
   // Fetch existing session data or initialize a clean history
@@ -66,7 +82,7 @@ async function reply(sessionId, message) {
     model: MODEL,
     contents,
     config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: buildInstruction(settings),
       temperature: 0.7,
     },
   });
